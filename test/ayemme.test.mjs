@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { device, AyChip, CLOCKS, noteToPeriod } from '../src/index.js';
-import { SR, frequency, checkDescriptor, checkPresets } from './contract.mjs';
+import { device, AyChip, CLOCKS, noteToPeriod, Voices } from '../src/index.js';
+import { SR, frequency, checkDescriptor, checkPresets, checkVoices } from './contract.mjs';
 
 test('the device follows the tracker contract', () => {
   checkDescriptor(device);
@@ -57,4 +57,14 @@ test('every AY preset renders finite sound through the device', () => {
     }
     assert.ok(energy > 1, preset.name);
   }
+});
+
+test('Voices plays it polyphonically, outside a tracker', () => {
+  checkVoices(Voices, device);
+});
+
+test('the editor builds controls with the kit it is given', async () => {
+  const editor = (await import('../src/editor.js')).default;
+  assert.equal(editor.id, device.id);
+  assert.equal(typeof editor.build, 'function');
 });

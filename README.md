@@ -1,5 +1,7 @@
 # ayemme
 
+*[Italiano](README.it.md)*
+
 The General Instrument AY-3-8910 and the Yamaha YM2149, the sound chip of
 the ZX Spectrum 128, the Amstrad CPC, the MSX and the Atari ST, emulated in
 plain JavaScript from the datasheet: three square-wave tone generators, a
@@ -19,6 +21,10 @@ browser and in Node, where you can test and render offline. Born inside
 |---|---|
 | `src/chip.js` | `AyChip`, `CLOCKS` (`zx`, `cpc`, `st`, `msx`), `noteToPeriod(midi, clock)`: the chip. `setTonePeriod`, `setNoisePeriod`, `setMixer`, `setVolume`, `setEnvPeriod`, `setEnvShape`, `render(n)` |
 | `src/device.js` | the tracker device (default export): one chip per track, channel A sounds |
+| `src/voices.js` | `Voices`, `TICK_RATE`: the device played with several voices, outside a tracker. `setInstrument(fields)`, `setPreset(name)`, `configure(settings)`, `noteOn(note, velocity)`, `noteOff(note)`, `allNotesOff()`, `command(letter, param)`, `bend`, `gain`, `render(left, right, n)` |
+| `src/worklet.js` | the AudioWorklet processor `'ayemme'`: `Voices` behind a message port |
+| `src/node.js` | `createAyemmeNode(ctx, { voices })`: loads the worklet, returns the node |
+| `src/editor.js` | the instrument editor for a host page (default export): `{ id, build(kit, instrument) }` |
 
 ## As a tracker device
 
@@ -62,6 +68,53 @@ chip.setTonePeriod(0, noteToPeriod(69, CLOCKS.zx));
 chip.setMixer(0, true, false);      // channel, tone on, noise off
 chip.setVolume(0, 15);
 const sample = chip.render(1);
+```
+
+## In a page
+
+`src/node.js` loads the worklet and gives back an `AudioWorkletNode` that
+plays the device with several voices, no tracker needed:
+
+```js
+import { createAyemmeNode } from './ayemme/src/node.js';
+
+const ctx = new AudioContext();
+const node = await createAyemmeNode(ctx, { voices: 8 });
+node.connect(ctx.destination);
+node.port.postMessage({ type: 'preset', name: 'AY square' });
+node.port.postMessage({ type: 'noteOn', note: 60, velocity: 0.9 });
+node.port.postMessage({ type: 'noteOff', note: 60 });
+```
+
+The messages: `instrument` (the fields of the table above), `preset`,
+`configure`, `noteOn`, `noteOff`, `allNotesOff`, `command`, `bend`, `gain`;
+they are listed at the top of `src/worklet.js`.
+
+Without a worklet (in Node, in a test, in your own processor) use `Voices`:
+
+```js
+import { Voices } from './ayemme/src/index.js';
+
+const voices = new Voices(48000, { voices: 8 });
+voices.setPreset('AY square');
+voices.noteOn(60);
+voices.render(left, right, 128);        // stereo, overwrites the buffers
+voices.noteOff(60);
+```
+
+## As a plugin
+
+A host that speaks Hexline's device interface takes two modules: the device
+(`src/device.js`, pure computation, for the audio thread) and the editor of
+its instrument (`src/editor.js`, DOM, for the page). The editor exports
+`{ id, build(kit, instrument) }`: `build` returns the controls, made with
+the `kit` the host passes (`kit.range`, `kit.select`, `kit.section`...,
+described in Hexline's `docs/devices.md`), so it carries no styles and no
+framework. In Hexline the two lines are:
+
+```js
+import ay from '../../lib/ayemme/src/device.js';     // src/devices/index.js
+import ay from '../../lib/ayemme/src/editor.js';     // src/devices/editors.js
 ```
 
 ## Development

@@ -1,13 +1,17 @@
 {
   "name": "ayemme",
+  "version": "0.1.0",
   "private": true,
   "description": "The AY-3-8910 / YM2149 sound chip in plain JavaScript, as a tracker device, running in an AudioWorklet or in Node.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./device": "./src/device.js"
+    "./worklet": "./src/worklet.js",
+    "./device": "./src/device.js",
+    "./editor": "./src/editor.js"
   },
+  "files": ["src", "README.it.md"],
   "scripts": {
     "test": "node --test test/",
     "demo": "node tools/serve.mjs 8147"

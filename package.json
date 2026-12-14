@@ -16,6 +16,14 @@
     "test": "node --test test/",
     "demo": "node tools/serve.mjs 8147"
   },
+  "keywords": ["ay-3-8910", "ym2149", "chiptune", "emulator", "tracker", "audioworklet", "webaudio"],
   "author": "MindContact | Roberto Luttino",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MindContact/ayemme.git"
+  },
+  "homepage": "https://github.com/MindContact/ayemme#readme",
+  "bugs": "https://github.com/MindContact/ayemme/issues",
   "engines": { "node": ">=18" }
 }

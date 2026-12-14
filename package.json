@@ -13,7 +13,7 @@
   },
   "files": ["src", "README.it.md"],
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "demo": "node tools/serve.mjs 8147"
   },
   "keywords": ["ay-3-8910", "ym2149", "chiptune", "emulator", "tracker", "audioworklet", "webaudio"],
